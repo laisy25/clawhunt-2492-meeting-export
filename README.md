@@ -126,17 +126,54 @@ python scripts/pg_live_check.py  # 需要 OPS_DATABASE_URL 指向真库
 
 ## 七、对接点（本单范围外）
 
-- **行动项同步到待办/商机**：不在本单。建议订阅 `ai.draft.effective` 事件
-  （`draft_id`、`meeting_id`、`revision`、`org_id`、`site_id`），拿到后调
-  `GET .../action-items.csv` 或复用 `app.services.content.build_payload()` 取结构化行动项，
-  再按 `source_section` 落到对应任务或商机记录。
+- **行动项同步到待办/商机**：不在本单。建议订阅 `ai.draft.effective` 事件，事件体至少带
+  `draft_id`、`meeting_id`、`revision`、`org_id`、`site_id`、`effective_at`：
+
+  ```json
+  {
+    "event": "ai.draft.effective",
+    "draft_id": "03656045-f5b2-59eb-9cd7-1c0a23d11885",
+    "meeting_id": "a1b2c3d4-0000-4000-8000-000000000001",
+    "revision": 2,
+    "org_id": "00000000-0000-4000-8000-000000000492",
+    "site_id": "00000000-0000-4000-8000-00000000a01",
+    "effective_at": "2026-12-03T09:00:00Z"
+  }
+  ```
+
+  消费方拿到事件后有两种接法，任选其一：
+
+  ```python
+  import httpx
+
+  # 接法一：直接调导出接口，落一份 CSV 给对方（内网回环要 trust_env=False，别走系统代理）
+  csv_text = httpx.get(
+      f"{BASE}/api/ops/meeting-summaries/{event['draft_id']}/action-items.csv",
+      headers={"X-Operator": "todo-sync"}, timeout=10, trust_env=False,
+  ).content.decode("utf-8-sig")
+
+  # 接法二：复用同一份内容模型，拿结构化行动项（含来源分段）
+  from app.services.content import build_payload
+  payload = build_payload(draft)            # draft 用本服务的会话按 draft_id 读取
+  for item in payload.action_items:         # 任务/负责人/截止/优先级/来源分段
+      ...
+  ```
+
+  两种接法共用同一处门禁与代号还原，不会出现「导出的人名和推送的人名不一致」。
 - **S5-GW（模型网关与 AI 复核队列）**：本单只消费已生效的草稿，不调用模型。若草稿由
   S5-GW 生成，本服务按依赖工单的接口桩处理：`app/fixtures.py` 提供虚构草稿，
   `status/effective_at/revision` 按 S5-GW 的约定字段落库即可，导出侧无需改动。
 - **鉴权**：本单按平台约定不实现登录，操作人由网关注入 `X-Operator`，可选 `X-Org-Id`
   做租户过滤（不匹配按 404 处理，不暴露存在性）。接入网关鉴权后这两个头由网关签发。
 
-## 八、样例与边界
+## 八、验收访问
+
+仓库是私有仓（`laisy25/clawhunt-2492-meeting-export`，默认分支 `main`）：把评审用的
+GitHub 账号发给交付方，加到 collaborator 即可直接读。若走平台附件而不走 GitHub，
+用 `git archive --format=zip --prefix=clawhunt-2492/ HEAD -o clawhunt-2492-src.zip`
+导出同版本的源码包，产物与本 README 里列的文件一一对应。
+
+## 九、样例与边界
 
 `samples/` 下三份文件的数据全部虚构（企业名带「（虚构）」），不对应任何真实个人或企业；
 导出文件里不出现客户名称。
