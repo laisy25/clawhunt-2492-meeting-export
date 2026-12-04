@@ -1,0 +1,27 @@
+database= PostgreSQL 16.9
+url_host= 127.0.0.1:55621/ops2492
+
+PASS  服务端版本为 PostgreSQL 16  16.9
+PASS  Alembic 迁移已执行  version_num=0001
+PASS  两张表存在  alembic_version, ops_export_audit, ops_meeting_summary_draft
+PASS  JSON 列在 PG 上是 jsonb  action_items, attendee_codes, key_points, leads, open_questions, resolutions, speaker_legend
+PASS  ID 与 org/site 列是 uuid  6 个 uuid 列
+PASS  软删除列 deleted_at 存在  
+PASS  最终稿与审计索引已建  alembic_version_pkc, ix_ops_export_audit_draft, ix_ops_meeting_final, ops_export_audit_pkey, ops_meeting_summary_draft_pkey, uq_ops_meeting_revision
+PASS  jsonb 路径查询可用  action_items[0].owner_code=S2
+PASS  CHECK 约束拦住非法 status  
+PASS  唯一约束拦住重复 revision  
+PASS  PG 上 export.docx 返回 200  40052 bytes
+PASS  Word 中负责人已还原为姓名  owner=李文珺（招商一部）
+PASS  含密级导出带水印形状  
+PASS  PG 上 CSV 前 3 字节是 BOM  
+PASS  CSV 列头与 scope 一致  任务,负责人,截止日期,优先级,来源分段
+PASS  未生效草稿返回 409  draft_not_effective
+PASS  老版本请求取最终稿 r2  version=r2
+PASS  审计写入 PG  4 行
+PASS  审计区分 draft_id 与 version_used  
+PASS  拒绝导出也留痕  docx/exported, csv/exported, docx/denied, docx/exported
+PASS  docx 审计记了水印与字节数  
+
+total= 21  failed= 0
+result= ALL PASS

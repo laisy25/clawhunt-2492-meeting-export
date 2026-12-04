@@ -1,0 +1,13 @@
+source= samples/sample-internal-summary-confidential.docx
+pdf= evidence/sample-confidential.pdf
+watermark= 含不公开内容
+detector= eroded near-#C0C0C0 stroke pixels >= 100 (or text extraction hit)
+
+page 1: watermark-page1.png 1241x1754px text_hit=True watermark_score=490 watermark=True
+page 2: watermark-page2.png 1241x1754px text_hit=False watermark_score=341 watermark=True
+
+control= same content, has_confidential=false
+control_watermark_scores= [0, 0]
+control_below_threshold= True
+page_count= 2
+every_page_has_watermark= True

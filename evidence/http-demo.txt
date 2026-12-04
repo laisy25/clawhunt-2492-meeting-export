@@ -1,0 +1,28 @@
+uvicorn 127.0.0.1:63552
+
+GET /healthz -> 200 {"status":"ok","service":"ops-meeting-summary-export"}
+GET export.docx (effective) -> 200
+    Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+    Content-Disposition: attachment; filename="meeting-summary-MS-2026-1203-r1.docx"; filename*=UTF-8''%E4%BC%9A%E8%AE%AE%E7%BA%AA%E8%A6%81-MS-2026-1203-r1.docx
+    Content-Length: 40052
+    X-Export-Version: r1
+    X-Export-Audit-Id: af0197a5-9892-4bd3-90db-092ad8745b0c
+    X-Export-Sha256: 3795c6da8cd017669df5b814dc1c6805bac7a5eb850d9bbc1218ffd42899ad5d
+    X-Export-Confidential: true
+    X-Export-Watermark: true
+    bytes=40052 zip_magic=b'PK'
+GET action-items.csv (effective) -> 200
+    Content-Type: text/csv; charset=utf-8
+    first3bytes: b'\xef\xbb\xbf'
+    first line: 任务,负责人,截止日期,优先级,来源分段
+GET export.docx (draft) -> 409 {"error": {"code": "draft_not_effective", "message": "只有已生效（effective）的会后总结可以导出", "details": {"draft_id": "fa58ab72-f824-50e6-a1a0-e5a30b8f5f2e", "status": "draft", "required_status": "effective"}}}
+GET action-items.csv (pending_review) -> 409 code=draft_not_effective
+GET export.docx (unknown) -> 404 code=draft_not_found
+GET export.docx (old effective draft) -> 200 version=r2 version_id=45cdd235-3d79-524f-bbe7-060eacc8d5b1
+
+audit rows = 5
+  ('docx', 'exported', None, 'ops-console', 40052, 7)
+  ('csv', 'exported', None, 'ops-console', 884, 7)
+  ('docx', 'denied', 'draft_not_effective', 'ops-console', None, None)
+  ('csv', 'denied', 'draft_not_effective', 'ops-console', None, None)
+  ('docx', 'exported', None, 'ops-console', 38193, 3)
