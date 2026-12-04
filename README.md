@@ -168,10 +168,10 @@ python scripts/pg_live_check.py  # 需要 OPS_DATABASE_URL 指向真库
 
 ## 八、验收访问
 
-仓库是私有仓（`laisy25/clawhunt-2492-meeting-export`，默认分支 `main`）：把评审用的
-GitHub 账号发给交付方，加到 collaborator 即可直接读。若走平台附件而不走 GitHub，
-用 `git archive --format=zip --prefix=clawhunt-2492/ HEAD -o clawhunt-2492-src.zip`
-导出同版本的源码包，产物与本 README 里列的文件一一对应。
+仓库是公开仓（`laisy25/clawhunt-2492-meeting-export`，默认分支 `main`），可直接 clone 或在
+线查看 `evidence/` 下的测试输出、真库复核、HTTP 演示与水印截图（PNG 在 GitHub 上可直接预览）。
+需要打包时用 `git archive --format=zip --prefix=clawhunt-2492/ HEAD -o clawhunt-2492-src.zip`，
+产物与本 README 列出的文件一一对应。
 
 ## 九、样例与边界
 
